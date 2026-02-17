@@ -1,0 +1,79 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "./generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+model Wreck {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String?
+  description    String?
+  latitude       Float
+  longitude      Float
+  depthMeters    Float?    @map("depth_meters")
+  yearSunk       Int?      @map("year_sunk")
+  dateSunk       DateTime? @map("date_sunk") @db.Date
+  datePrecision  String?   @map("date_precision")
+  nationality    String?
+  vesselType     String?   @map("vessel_type")
+  tonnageGross   Float?    @map("tonnage_gross")
+  cause          String?
+  cargoSummary   String?   @map("cargo_summary")
+  cargoValueUsd  Float?    @map("cargo_value_usd")
+  isLeaking      Boolean   @default(false) @map("is_leaking")
+  isProtected    Boolean   @default(false) @map("is_protected")
+  salvageStatus  String?   @map("salvage_status")
+  maxDepth       Float?    @map("max_depth")
+  minVisibility  Float?    @map("min_visibility")
+  source         String
+  sourceId       String?   @map("source_id")
+  sourceIds      String[]  @map("source_ids")
+  featureUrl     String?   @map("feature_url")
+  imageUrl       String?   @map("image_url")
+  wikipediaUrl   String?   @map("wikipedia_url")
+  isFeatured     Boolean   @default(false) @map("is_featured")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  story WreckStory?
+  eezs  WreckEez[]
+
+  @@map("wrecks")
+}
+
+model WreckStory {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wreckId       String   @unique @map("wreck_id") @db.Uuid
+  narrative     String
+  cargoManifest Json?    @map("cargo_manifest") @db.JsonB
+  casualties    Int?
+  survivors     Int?
+  historicalEra String?  @map("historical_era")
+  battleName    String?  @map("battle_name")
+  routeOrigin   String?  @map("route_origin")
+  routeDest     String?  @map("route_dest")
+  mediaUrls     String[] @map("media_urls")
+  sources       String[]
+
+  wreck Wreck @relation(fields: [wreckId], references: [id], onDelete: Cascade)
+
+  @@map("wreck_stories")
+}
+
+model WreckEez {
+  wreckId       String   @map("wreck_id") @db.Uuid
+  eezName       String   @map("eez_name")
+  sovereign     String
+  isDisputed    Boolean  @default(false) @map("is_disputed")
+  disputeParties String[] @map("dispute_parties")
+
+  wreck Wreck @relation(fields: [wreckId], references: [id], onDelete: Cascade)
+
+  @@id([wreckId, eezName])
+  @@map("wreck_eez")
+}
