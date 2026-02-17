@@ -21,10 +21,24 @@ export function Header() {
   const scanPhase = useUIStore((s) => s.scanPhase);
   const isScanActive = useUIStore((s) => s.isScanActive);
   const toggleScan = useUIStore((s) => s.toggleScan);
+  const isPaused = useUIStore((s) => s.isPaused);
+  const togglePause = useUIStore((s) => s.togglePause);
   const audioEnabled = useAudioStore((s) => s.enabled);
   const toggleAudio = useAudioStore((s) => s.toggleAudio);
-  const { playAlert } = useAudio();
+  const { playAlert, playClick } = useAudio();
   const { hasActiveFilters } = useFilters();
+
+  // Spacebar to toggle pause
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [togglePause]);
 
   useEffect(() => {
     const update = () => setTime(formatUTCTime(new Date()));
@@ -89,6 +103,19 @@ export function Header() {
             Filtered
           </span>
         )}
+
+        <button
+          onClick={() => { playClick(); togglePause(); }}
+          className="uppercase transition-colors"
+          style={{
+            fontSize: 'var(--text-2xs)',
+            letterSpacing: 'var(--tracking-label)',
+            color: isPaused ? 'var(--color-status-warn)' : 'var(--color-text-dim)',
+          }}
+          title="Pause globe rotation (Space)"
+        >
+          {isPaused ? 'PAUSED' : 'LIVE'}
+        </button>
 
         <button
           onClick={toggleAudio}

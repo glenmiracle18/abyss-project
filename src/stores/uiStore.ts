@@ -11,6 +11,7 @@ interface UIState {
   isScanActive: boolean;
   // Other UI
   isBooted: boolean;
+  isPaused: boolean;
   hoveredWidget: string | null;
   // Actions
   startScan: () => void;
@@ -19,6 +20,7 @@ interface UIState {
   resetScan: () => void;
   toggleScan: () => void;
   setBoot: (booted: boolean) => void;
+  togglePause: () => void;
   setHoveredWidget: (id: string | null) => void;
 }
 
@@ -28,6 +30,7 @@ export const useUIStore = create<UIState>((set, get) => ({
   discoveredWrecks: [],
   isScanActive: false,
   isBooted: false,
+  isPaused: false,
   hoveredWidget: null,
 
   startScan: () =>
@@ -69,5 +72,6 @@ export const useUIStore = create<UIState>((set, get) => ({
   },
 
   setBoot: (isBooted) => set({ isBooted }),
+  togglePause: () => set((s) => ({ isPaused: !s.isPaused })),
   setHoveredWidget: (hoveredWidget) => set({ hoveredWidget }),
 }));

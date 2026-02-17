@@ -515,7 +515,8 @@ export function Globe() {
       map.on('touchend', () => { userInteracting = false; });
 
       function rotate() {
-        if (!userInteracting && mapRef.current && !popupRef.current) {
+        const paused = useUIStore.getState().isPaused;
+        if (!paused && !userInteracting && mapRef.current && !popupRef.current) {
           const center = mapRef.current.getCenter();
           center.lng += 0.015;
           mapRef.current.setCenter(center);
