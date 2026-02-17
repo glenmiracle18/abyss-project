@@ -34,6 +34,13 @@ export interface StatsResponse {
     hadal: number;
   };
   eraDistribution: Record<string, number>;
+  deepestWreck: { name: string; depth: number; id: string } | null;
+  mostDeadly: { name: string; casualties: number; id: string } | null;
+  totalCargoValue: number;
+  totalRecoveredValue: number;
+  leakingCount: number;
+  munitionsCount: number;
+  protectedCount: number;
 }
 
 export interface ApiResponse<T> {

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FAMOUS_WRECKS_BY_ID } from '@/lib/data/famous-wrecks';
 
 /**
  * GET /api/wrecks/[id]
- * Returns full wreck detail with story, EEZ, enrichment.
+ * Returns full wreck detail for any of the 15 famous wrecks.
  */
 export async function GET(
   _request: NextRequest,
@@ -10,50 +11,49 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  // TODO: Fetch from PostGIS once DB is seeded
-  const mockDetail = {
-    id,
-    name: 'RMS Titanic',
-    description: 'RMS Titanic was a British passenger liner that sank in the North Atlantic Ocean on 15 April 1912.',
-    latitude: 41.726931,
-    longitude: -49.948253,
-    depthMeters: 3784,
-    yearSunk: 1912,
+  const wreck = FAMOUS_WRECKS_BY_ID[id] ?? FAMOUS_WRECKS_BY_ID['titanic'];
+
+  const detail = {
+    id: wreck.id,
+    name: wreck.name,
+    description: wreck.description,
+    latitude: wreck.latitude,
+    longitude: wreck.longitude,
+    depthMeters: wreck.depth,
+    yearSunk: wreck.year,
     datePrecision: 'exact',
-    nationality: 'GBR',
-    vesselType: 'passenger',
-    tonnageGross: 46328,
-    cause: 'collision',
-    cargoSummary: 'Passenger belongings, fine china, wine, machinery parts',
-    cargoValueUsd: 168000000,
-    isLeaking: false,
-    isProtected: true,
-    salvageStatus: 'protected',
+    nationality: wreck.nationality,
+    vesselType: wreck.type.toLowerCase(),
+    tonnageGross: wreck.tonnageGross,
+    lengthMeters: wreck.lengthMeters,
+    builder: wreck.builder,
+    launched: wreck.launched,
+    cause: wreck.cause,
+    cargoSummary: wreck.cargoSummary,
+    cargoValueUsd: wreck.cargoValueUsd,
+    isLeaking: wreck.isLeaking,
+    isProtected: wreck.isProtected,
+    salvageStatus: wreck.salvageStatus,
     source: 'manual',
     isFeatured: true,
-    imageUrl: null,
-    wikipediaUrl: 'https://en.wikipedia.org/wiki/Titanic',
+    imageUrl: wreck.image,
+    wikipediaUrl: wreck.wikipediaUrl,
     story: {
-      narrative: 'The Titanic struck an iceberg at 11:40 PM on April 14, 1912...',
+      narrative: wreck.description,
       cargoManifest: null,
-      casualties: 1517,
-      survivors: 710,
-      historicalEra: 'Edwardian',
-      battleName: null,
-      routeOrigin: 'Southampton, England',
-      routeDest: 'New York City, USA',
+      casualties: wreck.casualties,
+      survivors: wreck.survivors,
+      historicalEra: wreck.historicalEra,
+      battleName: wreck.battleName,
+      routeOrigin: wreck.routeOrigin,
+      routeDest: wreck.routeDest,
+      discoveryYear: wreck.discoveryYear,
+      discoveredBy: wreck.discoveredBy,
       mediaUrls: [],
-      sources: ['British Wreck Commissioner\'s Inquiry', 'US Senate Inquiry'],
+      sources: wreck.sources,
     },
-    eezs: [
-      {
-        eezName: 'Canadian EEZ',
-        sovereign: 'CAN',
-        isDisputed: false,
-        disputeParties: [],
-      },
-    ],
+    eezs: [],
   };
 
-  return NextResponse.json({ data: mockDetail });
+  return NextResponse.json({ data: detail });
 }

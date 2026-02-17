@@ -18,17 +18,19 @@ export default function HomePage() {
         {/* Full-viewport Mapbox globe background */}
         <Globe />
 
-        {/* HUD overlay */}
-        <div className="relative z-10 flex flex-col h-full">
+        {/* HUD overlay — pointer-events-none so map is interactive */}
+        <div className="absolute inset-0 z-10 flex flex-col h-full pointer-events-none" style={{ touchAction: 'none' }}>
           <Header />
           <HUDLayout
             left={<LeftColumn />}
             center={<CenterColumn />}
             right={<RightColumn />}
-            bottom={<TimelineBar />}
           />
           <Footer />
         </div>
+
+        {/* Fixed timeline bar — outside HUD grid, z-20 */}
+        <TimelineBar />
 
         <WreckDetailPanel />
       </div>

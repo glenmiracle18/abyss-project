@@ -2,19 +2,29 @@
 
 import { useEffect, useState } from 'react';
 import { GlowButton } from '@/components/ui/GlowButton';
+import { SearchOverlay } from '@/components/ui/SearchOverlay';
 import { useUIStore } from '@/stores/uiStore';
 import { useAudioStore } from '@/stores/audioStore';
 import { useAudio } from '@/hooks/useAudio';
+import { useFilters } from '@/hooks/useFilters';
 import { formatUTCTime } from '@/lib/utils/format';
-import { SearchOverlay } from '@/components/ui/SearchOverlay';
+
+const SCAN_LABELS: Record<string, string> = {
+  idle: 'START SCAN',
+  sweeping: 'SCANNING...',
+  discovering: 'SCANNING...',
+  complete: 'SCAN COMPLETE',
+};
 
 export function Header() {
   const [time, setTime] = useState('00:00:00');
+  const scanPhase = useUIStore((s) => s.scanPhase);
   const isScanActive = useUIStore((s) => s.isScanActive);
   const toggleScan = useUIStore((s) => s.toggleScan);
   const audioEnabled = useAudioStore((s) => s.enabled);
   const toggleAudio = useAudioStore((s) => s.toggleAudio);
   const { playAlert } = useAudio();
+  const { hasActiveFilters } = useFilters();
 
   useEffect(() => {
     const update = () => setTime(formatUTCTime(new Date()));
@@ -23,11 +33,17 @@ export function Header() {
     return () => clearInterval(interval);
   }, []);
 
+  const buttonLabel = scanPhase === 'idle'
+    ? SCAN_LABELS.idle
+    : isScanActive
+      ? (SCAN_LABELS[scanPhase] ?? 'CANCEL SCAN')
+      : 'START SCAN';
+
   return (
     <header
-      className="flex items-center justify-between px-4 py-2 border-b"
+      className="flex items-center justify-between px-4 py-2 border-b pointer-events-auto"
       style={{
-        borderColor: '#00e5ff12',
+        borderColor: 'var(--color-border-glow)',
         background: 'linear-gradient(to right, #05111a, #081820, #05111a)',
       }}
     >
@@ -36,16 +52,20 @@ export function Header() {
         <h1
           className="uppercase font-bold tracking-[6px]"
           style={{
-            fontSize: '20px',
-            color: '#00e5ff',
+            fontSize: 'var(--text-3xl)',
+            color: 'var(--color-cyan)',
             animation: 'logo-glow 4s ease infinite',
           }}
         >
           ABYSS
         </h1>
         <span
-          className="uppercase tracking-[2px]"
-          style={{ fontSize: '7px', color: '#4a6670' }}
+          className="uppercase"
+          style={{
+            fontSize: 'var(--text-2xs)',
+            letterSpacing: 'var(--tracking-title)',
+            color: 'var(--color-text-dim)',
+          }}
         >
           Global Wreckage Intelligence
         </span>
@@ -53,52 +73,67 @@ export function Header() {
 
       {/* Right: Status, Clock, Controls */}
       <div className="flex items-center gap-4">
-        {/* Search */}
         <SearchOverlay />
 
-        {/* Audio toggle */}
+        {hasActiveFilters && (
+          <span
+            className="uppercase px-2 py-0.5 rounded"
+            style={{
+              fontSize: 'var(--text-2xs)',
+              letterSpacing: 'var(--tracking-label)',
+              color: 'var(--color-status-warn)',
+              border: '1px solid var(--color-status-warn)',
+              background: '#ffaa0010',
+            }}
+          >
+            Filtered
+          </span>
+        )}
+
         <button
           onClick={toggleAudio}
-          className="uppercase tracking-[1.5px] transition-colors"
+          className="uppercase transition-colors"
           style={{
-            fontSize: '7px',
-            color: audioEnabled ? '#44ff88' : '#4a6670',
+            fontSize: 'var(--text-2xs)',
+            letterSpacing: 'var(--tracking-label)',
+            color: audioEnabled ? 'var(--color-status-ok)' : 'var(--color-text-dim)',
           }}
         >
           {audioEnabled ? 'SND ON' : 'SND OFF'}
         </button>
 
-        {/* System status */}
         <div className="flex items-center gap-1.5">
           <div
             className="w-1.5 h-1.5 rounded-full"
             style={{
-              background: '#44ff88',
-              boxShadow: '0 0 6px #44ff88',
-              animation: 'blink-dot 1s ease infinite',
+              background: 'var(--color-status-ok)',
+              boxShadow: 'var(--glow-md) var(--color-status-ok)',
+              animation: 'blink-dot 2s ease infinite',
             }}
           />
           <span
-            className="uppercase tracking-[1.5px]"
-            style={{ fontSize: '8px', color: '#44ff88' }}
+            className="uppercase"
+            style={{
+              fontSize: 'var(--text-xs)',
+              letterSpacing: 'var(--tracking-label)',
+              color: 'var(--color-status-ok)',
+            }}
           >
             Online
           </span>
         </div>
 
-        {/* UTC Clock */}
         <span
           className="font-bold tracking-wider"
           style={{
-            fontSize: '12px',
-            color: '#e0f0f0',
+            fontSize: 'var(--text-lg)',
+            color: 'var(--color-text-bright)',
             fontFamily: 'var(--font-mono)',
           }}
         >
           {time}
         </span>
 
-        {/* Scan button */}
         <GlowButton
           active={isScanActive}
           onClick={() => {
@@ -106,7 +141,7 @@ export function Header() {
             toggleScan();
           }}
         >
-          {isScanActive ? 'SCANNING...' : 'START SCAN'}
+          {buttonLabel}
         </GlowButton>
       </div>
     </header>

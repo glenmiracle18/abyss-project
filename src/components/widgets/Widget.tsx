@@ -8,10 +8,11 @@ interface WidgetProps {
   title: string;
   delay?: number;
   className?: string;
+  refreshing?: boolean;
   children: ReactNode;
 }
 
-export function Widget({ title, delay = 0, className = '', children }: WidgetProps) {
+export function Widget({ title, delay = 0, className = '', refreshing = false, children }: WidgetProps) {
   const visible = useStaggeredEntrance(delay);
 
   return (
@@ -45,6 +46,16 @@ export function Widget({ title, delay = 0, className = '', children }: WidgetPro
         >
           {title}
         </span>
+        {refreshing && (
+          <div
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{
+              background: 'var(--color-status-ok)',
+              boxShadow: 'var(--glow-sm) var(--color-status-ok)',
+              animation: 'blink-dot 2s ease infinite',
+            }}
+          />
+        )}
         <div
           className="flex-1 h-px"
           style={{

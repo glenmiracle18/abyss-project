@@ -25,16 +25,14 @@ export function GlowButton({
         onClick?.();
       }}
       onMouseEnter={playHover}
-      className={`
-        px-3 py-1 rounded-md uppercase tracking-[2px] transition-all duration-200
-        ${className}
-      `}
+      className={`px-3 py-1 rounded-md uppercase transition-all duration-200 ${className}`}
       style={{
-        fontSize: '8px',
+        fontSize: 'var(--text-xs)',
+        letterSpacing: 'var(--tracking-title)',
         fontFamily: 'var(--font-mono)',
-        background: active ? '#00e5ff15' : 'transparent',
-        border: `1px solid ${active ? '#00e5ff55' : '#00e5ff22'}`,
-        color: active ? '#00e5ff' : '#7a9a9a',
+        background: active ? 'var(--color-panel-hover)' : 'transparent',
+        border: `1px solid ${active ? 'var(--color-border-active)' : 'var(--color-border-glow)'}`,
+        color: active ? 'var(--color-cyan)' : 'var(--color-text-muted)',
         boxShadow: active ? '0 0 12px #00e5ff22, inset 0 0 12px #00e5ff08' : 'none',
       }}
     >

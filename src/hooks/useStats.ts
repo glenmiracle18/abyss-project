@@ -14,6 +14,7 @@ export function useStats() {
   return useQuery({
     queryKey: ['stats'],
     queryFn: fetchStats,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 10_000,
+    refetchInterval: 30_000,
   });
 }

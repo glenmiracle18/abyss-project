@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { StatusType } from '@/lib/utils/colors';
 import { STATUS_COLORS } from '@/lib/utils/colors';
@@ -13,16 +13,77 @@ interface FeedEntry {
   message: string;
 }
 
-const MOCK_FEED: FeedEntry[] = [
-  { id: 'm1', time: '09:42', status: 'warn', message: 'AIS anomaly detected — vessel MMSI 244660842 near SS Thistlegorm' },
-  { id: 'm2', time: '09:41', status: 'alert', message: 'Environmental alert — oil sheen reported near USS Saratoga wreck site' },
-  { id: 'm3', time: '09:40', status: 'ok', message: 'Depth scan complete — 142 wrecks mapped in Adriatic sector' },
-  { id: 'm4', time: '09:38', status: 'new', message: 'New wreck discovered — sonar contact at 41.2\u00b0N, 29.1\u00b0E, depth 87m' },
-  { id: 'm5', time: '09:35', status: 'warn', message: 'Munitions proximity warning — fishing vessel within 500m of dump zone' },
+const EVENT_TEMPLATES: { status: StatusType; template: string }[] = [
+  { status: 'new', template: 'New wreck discovered — sonar contact at {lat}\u00b0N, {lng}\u00b0E, depth {depth}m' },
+  { status: 'warn', template: 'AIS anomaly detected — vessel MMSI {mmsi} deviated from shipping lane' },
+  { status: 'alert', template: 'Environmental alert — oil sheen reported at {lat}\u00b0N, {lng}\u00b0E' },
+  { status: 'ok', template: 'Depth scan complete — {count} wrecks mapped in {sector} sector' },
+  { status: 'warn', template: 'Munitions proximity warning — vessel within {dist}m of dump zone' },
+  { status: 'ok', template: 'Survey update — bathymetric data refreshed for {sector} quadrant' },
+  { status: 'new', template: 'Heritage classification — wreck site {site} designated protected area' },
+  { status: 'alert', template: 'Storm warning — Category {cat} system approaching {sector} wreck sites' },
+  // Wreck-specific event templates
+  { status: 'warn', template: 'Corrosion update — RMS Titanic bow section degradation rate increased 12%' },
+  { status: 'alert', template: 'Oil leak alert — USS Arizona (BB-39) daily seepage at 9.2 quarts, above threshold' },
+  { status: 'ok', template: 'Dive survey — SS Thistlegorm holds 3\u20134 survey complete, Bedford trucks intact' },
+  { status: 'new', template: 'Artifact find — 1715 Treasure Fleet gold escudo recovered off Vero Beach' },
+  { status: 'alert', template: 'Protected zone breach — unauthorized vessel detected near HMS Royal Oak war grave' },
+  { status: 'ok', template: 'Hull integrity — Endurance structural assessment stable at 3,008m depth' },
 ];
+
+const SECTORS = ['Adriatic', 'North Sea', 'Caribbean', 'Baltic', 'Mediterranean', 'Pacific', 'Atlantic', 'Coral Sea'];
+const SITES = ['KS-4412', 'NR-7803', 'AT-2291', 'BP-5567', 'CS-1138', 'MK-9021'];
+
+function randomInt(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateEvent(index: number): FeedEntry {
+  const tpl = EVENT_TEMPLATES[index % EVENT_TEMPLATES.length];
+  const now = new Date();
+  const hh = now.getUTCHours().toString().padStart(2, '0');
+  const mm = now.getUTCMinutes().toString().padStart(2, '0');
+
+  const message = tpl.template
+    .replace('{lat}', (randomInt(-60, 70) + Math.random()).toFixed(1))
+    .replace('{lng}', (randomInt(-170, 170) + Math.random()).toFixed(1))
+    .replace('{depth}', String(randomInt(15, 4500)))
+    .replace('{mmsi}', String(randomInt(200000000, 799999999)))
+    .replace('{count}', String(randomInt(12, 340)))
+    .replace('{sector}', SECTORS[randomInt(0, SECTORS.length - 1)])
+    .replace('{dist}', String(randomInt(100, 2000)))
+    .replace('{site}', SITES[randomInt(0, SITES.length - 1)])
+    .replace('{cat}', String(randomInt(1, 4)));
+
+  return {
+    id: `gen-${Date.now()}-${index}`,
+    time: `${hh}:${mm}`,
+    status: tpl.status,
+    message,
+  };
+}
 
 export function LiveFeed() {
   const { vessels } = useAIS(true);
+  const [generatedEvents, setGeneratedEvents] = useState<FeedEntry[]>([]);
+  const counterRef = useRef(0);
+
+  const addEvent = useCallback(() => {
+    setGeneratedEvents((prev) => {
+      const next = [generateEvent(counterRef.current), ...prev].slice(0, 10);
+      counterRef.current += 1;
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    // Seed with 2 initial events
+    addEvent();
+    addEvent();
+
+    const interval = setInterval(addEvent, 15_000);
+    return () => clearInterval(interval);
+  }, [addEvent]);
 
   const feed = useMemo(() => {
     const aisFeed: FeedEntry[] = vessels.slice(-3).reverse().map((v, i) => {
@@ -37,8 +98,8 @@ export function LiveFeed() {
       };
     });
 
-    return [...aisFeed, ...MOCK_FEED].slice(0, 6);
-  }, [vessels]);
+    return [...aisFeed, ...generatedEvents].slice(0, 6);
+  }, [vessels, generatedEvents]);
 
   return (
     <div className="flex flex-col gap-2">

@@ -2,13 +2,27 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState, useDeferredValue } from 'react';
-import type { Wreck } from '@/types/wreck';
+
+export interface SearchResult {
+  id: string;
+  name: string | null;
+  latitude: number;
+  longitude: number;
+  depthMeters: number | null;
+  yearSunk: number | null;
+  vesselType: string | null;
+  nationality: string | null;
+  casualties: number | null;
+  cause: string | null;
+  hasRoute: boolean;
+  cargoValueUsd: number | null;
+}
 
 export function useSearch() {
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
 
-  const results = useQuery<Wreck[]>({
+  const results = useQuery<SearchResult[]>({
     queryKey: ['search', deferredQuery],
     queryFn: async () => {
       if (!deferredQuery || deferredQuery.length < 2) return [];

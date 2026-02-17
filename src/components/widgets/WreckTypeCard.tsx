@@ -1,6 +1,7 @@
 'use client';
 
 import { useAudio } from '@/hooks/useAudio';
+import { useFilterStore } from '@/stores/filterStore';
 
 interface WreckTypeCardProps {
   type: string;
@@ -8,17 +9,23 @@ interface WreckTypeCardProps {
   count: number;
   icon: string;
   active: boolean;
+  total?: number;
   onClick: () => void;
 }
 
 export function WreckTypeCard({
+  type,
   label,
   count,
   icon,
   active,
+  total,
   onClick,
 }: WreckTypeCardProps) {
   const { playClick, playHover } = useAudio();
+  const setHoveredType = useFilterStore((s) => s.setHoveredType);
+
+  const percentage = total && total > 0 ? Math.round((count / total) * 100) : null;
 
   return (
     <button
@@ -26,7 +33,11 @@ export function WreckTypeCard({
         playClick();
         onClick();
       }}
-      onMouseEnter={playHover}
+      onMouseEnter={() => {
+        playHover();
+        setHoveredType(type);
+      }}
+      onMouseLeave={() => setHoveredType(null)}
       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-left"
       style={{
         background: active ? 'var(--color-panel-hover)' : 'transparent',
@@ -47,16 +58,23 @@ export function WreckTypeCard({
           {label}
         </span>
       </div>
-      <span
-        className="font-bold"
-        style={{
-          fontSize: 'var(--text-xl)',
-          color: 'var(--color-text-bright)',
-          fontFamily: 'var(--font-mono)',
-        }}
-      >
-        {count.toLocaleString()}
-      </span>
+      <div className="flex items-baseline gap-1.5">
+        <span
+          className="font-bold"
+          style={{
+            fontSize: 'var(--text-xl)',
+            color: 'var(--color-text-bright)',
+            fontFamily: 'var(--font-mono)',
+          }}
+        >
+          {count.toLocaleString()}
+        </span>
+        {percentage !== null && (
+          <span style={{ fontSize: 'var(--text-2xs)', color: 'var(--color-text-dim)' }}>
+            ({percentage}%)
+          </span>
+        )}
+      </div>
     </button>
   );
 }

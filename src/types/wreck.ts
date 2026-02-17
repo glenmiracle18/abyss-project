@@ -28,6 +28,9 @@ export interface Wreck {
 export interface WreckDetail extends Wreck {
   imageUrl: string | null;
   wikipediaUrl: string | null;
+  lengthMeters: number | null;
+  builder: string | null;
+  launched: number | null;
   story: WreckStory | null;
   eezs: WreckEezInfo[];
 }
@@ -41,6 +44,8 @@ export interface WreckStory {
   battleName: string | null;
   routeOrigin: string | null;
   routeDest: string | null;
+  discoveryYear: number | null;
+  discoveredBy: string | null;
   mediaUrls: string[];
   sources: string[];
 }
